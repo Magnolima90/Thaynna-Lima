@@ -1,0 +1,258 @@
+/* ==========================================================================
+   THAYNNA LIMA | LASH DESIGN — Comportamentos do site
+   Conteúdo (preços, fotos, depoimentos) fica em js/dados.js
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const S = window.SITE;
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+  const FOTOS = "fotos/web/";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const preco = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const icon = (id, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+  /* ---------- Animações de entrada ---------- */
+  let revealObs = null;
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add("is-visible"); revealObs.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+  }
+  function observeReveal(els) {
+    els.forEach((el) => {
+      if (!revealObs) { el.classList.add("is-visible"); return; }
+      el.classList.add("reveal");
+      revealObs.observe(el);
+    });
+  }
+
+  /* ---------- WhatsApp ---------- */
+  function wa(msg) {
+    return `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(msg)}`;
+  }
+  const msgServico = (s) => `Olá, Thaynna! Vim pelo site e gostaria de agendar: ${s.nome} (R$ ${preco(s.preco)}). Quais horários estão disponíveis?`;
+  const msgCurso = (c) => `Olá, Thaynna! Tenho interesse no ${c.nome} (${c.duracao}). Pode me passar mais informações?`;
+
+  /* ---------- Serviços ---------- */
+  const catalog = $("#service-catalog");
+  const tabsWrap = $("#service-tabs");
+  const nomeCategoria = Object.fromEntries(S.categorias.map((c) => [c.id, c.nome]));
+
+  function cardServico(s) {
+    const temFoto = Boolean(s.foto);
+    const media = temFoto
+      ? `<div class="svc-media"><img src="${FOTOS + esc(s.foto)}" alt="Resultado real de ${esc(s.nome)} realizado por Thaynna Lima" width="420" height="530" loading="lazy" decoding="async"><span class="svc-tag">${esc(nomeCategoria[s.categoria] || "")}</span></div>`
+      : "";
+    const kicker = temFoto ? "" : `<p class="svc-kicker">${esc(nomeCategoria[s.categoria] || "")}</p>`;
+    return `<article class="svc-card${temFoto ? "" : " is-text"}">
+      ${media}
+      <div class="svc-body">
+        ${kicker}
+        <h4>${esc(s.nome)}</h4>
+        <p>${esc(s.descricao)}</p>
+        <div class="svc-foot">
+          <span class="svc-price"><small>R$</small>${preco(s.preco)}</span>
+          <a class="svc-book" href="${wa(msgServico(s))}" target="_blank" rel="noopener" aria-label="Agendar ${esc(s.nome)} pelo WhatsApp">Agendar ${icon("i-arrow")}</a>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderServicos(filtro = "todos") {
+    const cats = S.categorias.filter((c) => filtro === "todos" || c.id === filtro);
+    catalog.innerHTML = cats.map((c) => {
+      const itens = S.servicos.filter((s) => s.categoria === c.id);
+      if (!itens.length) return "";
+      return `<section class="cat-block" aria-labelledby="cat-${c.id}">
+        <div class="cat-head"><h3 id="cat-${c.id}">${esc(c.nome)}</h3><span>${itens.length} ${itens.length === 1 ? "opção" : "opções"}</span></div>
+        <div class="card-grid">${itens.map(cardServico).join("")}</div>
+      </section>`;
+    }).join("");
+    observeReveal($$(".cat-block", catalog));
+  }
+
+  if (catalog && tabsWrap) {
+    tabsWrap.insertAdjacentHTML("beforeend", S.categorias
+      .filter((c) => S.servicos.some((s) => s.categoria === c.id))
+      .map((c) => `<button class="tab" type="button" data-filter="${c.id}" aria-pressed="false">${esc(c.nome.replace("Extensão de cílios", "Cílios"))}</button>`).join(""));
+    tabsWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      $$(".tab", tabsWrap).forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      renderServicos(btn.dataset.filter);
+    });
+    renderServicos();
+  }
+
+  /* Números do hero sempre coerentes com os dados */
+  $$("[data-count]").forEach((el) => {
+    const k = el.dataset.count;
+    if (S[k]) el.textContent = S[k].length;
+  });
+
+  /* ---------- Portfólio + lightbox ---------- */
+  const gallery = $("#gallery");
+  const lb = $("#lightbox");
+  let visiveis = [];
+  let atual = 0;
+
+  if (gallery) {
+    gallery.innerHTML = S.galeria.map((g, i) => `<button class="g-item" type="button" data-i="${i}" data-cat="${esc(g.categoria)}" aria-label="Ampliar foto: ${esc(g.legenda)}">
+        <img src="${FOTOS + esc(g.foto)}" alt="${esc(g.legenda)} — trabalho de Thaynna Lima" loading="lazy" decoding="async">
+        <span class="g-label"><span>${esc(g.legenda)}</span>${icon("i-zoom")}</span>
+      </button>`).join("");
+
+    const atualizaVisiveis = () => { visiveis = $$(".g-item", gallery).filter((b) => !b.hidden).map((b) => Number(b.dataset.i)); };
+    atualizaVisiveis();
+
+    $("#gallery-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      $$("#gallery-tabs .tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      $$(".g-item", gallery).forEach((it) => { it.hidden = btn.dataset.filter !== "todos" && it.dataset.cat !== btn.dataset.filter; });
+      atualizaVisiveis();
+    });
+
+    gallery.addEventListener("click", (e) => {
+      const it = e.target.closest(".g-item");
+      if (!it) return;
+      mostrar(visiveis.indexOf(Number(it.dataset.i)));
+      lb.showModal();
+      document.body.classList.add("menu-open");
+    });
+  }
+
+  function mostrar(pos) {
+    atual = (pos + visiveis.length) % visiveis.length;
+    const g = S.galeria[visiveis[atual]];
+    const img = $("img", lb);
+    img.src = FOTOS + (g.grande || g.foto);
+    img.alt = `${g.legenda} — trabalho de Thaynna Lima`;
+    $(".lb-caption", lb).textContent = g.legenda;
+    $(".lb-count", lb).textContent = `${atual + 1} / ${visiveis.length}`;
+  }
+
+  if (lb) {
+    $(".lb-close", lb).addEventListener("click", () => lb.close());
+    $(".lb-prev", lb).addEventListener("click", () => mostrar(atual - 1));
+    $(".lb-next", lb).addEventListener("click", () => mostrar(atual + 1));
+    lb.addEventListener("close", () => document.body.classList.remove("menu-open"));
+    lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+    lb.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") mostrar(atual + 1);
+      if (e.key === "ArrowLeft") mostrar(atual - 1);
+    });
+    /* gesto de deslizar no celular */
+    let x0 = null;
+    const fig = $(".lb-figure", lb);
+    fig.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    fig.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 45) mostrar(atual + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  }
+
+  /* ---------- Cursos ---------- */
+  const courseGrid = $("#course-grid");
+  if (courseGrid) {
+    courseGrid.innerHTML = S.cursos.map((c) => `<article class="course-card reveal">
+        <div class="course-top"><span class="course-num" aria-hidden="true">${esc(c.numero)}</span><span class="course-type">${esc(c.tipo)}</span></div>
+        <h3>${esc(c.nome)}</h3>
+        <p class="course-duration">${icon("i-clock")} Duração: ${esc(c.duracao)}</p>
+        <p>${esc(c.descricao)}</p>
+        <a class="btn btn-light" href="${wa(msgCurso(c))}" target="_blank" rel="noopener" aria-label="Tenho interesse no ${esc(c.nome)}, falar pelo WhatsApp">${icon("i-whatsapp")} Tenho interesse</a>
+      </article>`).join("");
+  }
+
+  /* ---------- Depoimentos ---------- */
+  const tWrap = $("#testimonials");
+  if (tWrap) {
+    const lista = (S.depoimentos || []).filter((d) => d && d.texto);
+    tWrap.innerHTML = lista.length
+      ? `<div class="t-grid">${lista.map((d) => `<figure class="t-card reveal"><blockquote>${esc(d.texto)}</blockquote><figcaption><strong>${esc(d.nome || "Cliente")}</strong>${d.servico ? " · " + esc(d.servico) : ""}</figcaption></figure>`).join("")}</div>`
+      : `<div class="t-empty reveal"><span class="t-quote" aria-hidden="true">“</span><p>Em breve, este espaço reunirá depoimentos reais de clientes de Thaynna Lima. Enquanto isso, acompanhe os resultados no Instagram.</p><a class="btn btn-line" href="https://www.instagram.com/${S.instagram}/" target="_blank" rel="noopener">${icon("i-instagram")} Ver @${esc(S.instagram)}</a></div>`;
+  }
+
+  /* ---------- Instagram (miniaturas) ---------- */
+  const insta = $("#insta-photos");
+  if (insta) {
+    insta.innerHTML = S.galeria.slice(0, 6).map((g) => `<figure><img src="${FOTOS + esc(g.foto)}" alt="" width="300" height="300" loading="lazy" decoding="async"></figure>`).join("");
+  }
+
+  /* ---------- Cabeçalho + menu ---------- */
+  const header = $(".site-header");
+  const toggle = $(".menu-toggle");
+  const menu = $("#menu");
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 12);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  function setMenu(open) {
+    toggle.setAttribute("aria-expanded", String(open));
+    $(".sr-only", toggle).textContent = open ? "Fechar menu" : "Abrir menu";
+    menu.classList.toggle("is-open", open);
+    document.body.classList.toggle("menu-open", open);
+  }
+  toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("is-open")) { setMenu(false); toggle.focus(); } });
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+
+  /* Destaque do item de menu da seção visível */
+  const links = $$('.main-nav ul a[href^="#"]');
+  if ("IntersectionObserver" in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        links.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + en.target.id)));
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach((a) => { const s = $(a.getAttribute("href")); if (s) spy.observe(s); });
+    const hero = $("#inicio"); if (hero) spy.observe(hero);
+  }
+
+  observeReveal($$(".reveal"));
+
+  /* ---------- Ano no rodapé ---------- */
+  $("#ano").textContent = new Date().getFullYear();
+
+  /* ---------- Dados estruturados (gerados a partir de dados.js) ---------- */
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "OfferCatalog",
+        "@id": S.url + "#servicos",
+        "name": "Procedimentos Thaynna Lima Lash Design",
+        "itemListElement": S.categorias.map((c) => ({
+          "@type": "OfferCatalog",
+          "name": c.nome,
+          "itemListElement": S.servicos.filter((s) => s.categoria === c.id).map((s) => ({
+            "@type": "Offer",
+            "price": s.preco,
+            "priceCurrency": "BRL",
+            "itemOffered": { "@type": "Service", "name": s.nome, "description": s.descricao, "provider": { "@id": S.url + "#negocio" } }
+          }))
+        }))
+      },
+      ...S.cursos.map((c) => ({
+        "@type": "Course",
+        "name": c.nome,
+        "description": `${c.descricao} Duração: ${c.duracao}.`,
+        "provider": { "@type": "Organization", "name": "Thaynna Lima Lash Design", "sameAs": S.url }
+      }))
+    ]
+  };
+  const tag = document.createElement("script");
+  tag.type = "application/ld+json";
+  tag.textContent = JSON.stringify(ld);
+  document.head.appendChild(tag);
+})();

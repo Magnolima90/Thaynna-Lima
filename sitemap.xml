@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://thaynna.netlify.app/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://thaynna.netlify.app/fotos/web/thaynna-lima-capa-827.webp</image:loc></image:image>
+    <image:image><image:loc>https://thaynna.netlify.app/fotos/web/cilios-volume-brasileiro-420.webp</image:loc></image:image>
+    <image:image><image:loc>https://thaynna.netlify.app/fotos/web/labios-micropigmentacao-900.webp</image:loc></image:image>
+    <image:image><image:loc>https://thaynna.netlify.app/fotos/web/labios-hidra-gloss-900.webp</image:loc></image:image>
+  </url>
+</urlset>
