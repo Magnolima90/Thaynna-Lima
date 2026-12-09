@@ -1,6 +1,10 @@
 ## Nosso trabalho
 
-![Thaynna Lima - Design de Cílios](fotos/nome-da-foto.jpg) # Thaynna Lima | Lash Design — site
+## Nosso trabalho
+
+![Thaynna Lima - Design de Cílios](fotos/web/NOME-DA-FOTO.webp)
+
+# Thaynna Lima | Design de Cílios — site # Thaynna Lima | Lash Design — site
 
 Site estático (HTML, CSS e JavaScript puro, sem build e sem dependências), publicado no Netlify a partir desta pasta.
 
