@@ -79,6 +79,8 @@ window.SITE = {
   /* GALERIA — somente trabalhos reais da profissional.
      "grande" é opcional (versão em alta para a visualização ampliada). */
   galeria: [
+    { categoria: "cilios", foto: "cilios-volume-close-420.webp", grande: "cilios-volume-close-900.webp", legenda: "Extensão de cílios — Volume (detalhe do olhar)" },
+    { categoria: "cilios", foto: "cilios-resultado-cliente-420.webp", grande: "cilios-resultado-cliente-900.webp", legenda: "Extensão de cílios — Resultado na cliente" },
     { categoria: "cilios", foto: "cilios-volume-brasileiro-420.webp", legenda: "Extensão de cílios — Volume Brasileiro" },
     { categoria: "labios", foto: "labios-hidra-gloss-480.webp", grande: "labios-hidra-gloss-900.webp", legenda: "Lábios — Hidra Gloss" },
     { categoria: "cilios", foto: "cilios-capping-5d-420.webp", legenda: "Extensão de cílios — Capping 5D" },
