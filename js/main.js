@@ -77,24 +77,19 @@
     observeReveal($$(".cat-block", catalog));
   }
 
+  /* Uma categoria por vez: a página fica curta e o preço continua a um toque */
   if (catalog && tabsWrap) {
-    tabsWrap.insertAdjacentHTML("beforeend", S.categorias
-      .filter((c) => S.servicos.some((s) => s.categoria === c.id))
-      .map((c) => `<button class="tab" type="button" data-filter="${c.id}" aria-pressed="false">${esc(c.nome.replace("Extensão de cílios", "Cílios"))}</button>`).join(""));
+    const ativas = S.categorias.filter((c) => S.servicos.some((s) => s.categoria === c.id));
+    tabsWrap.insertAdjacentHTML("beforeend", ativas
+      .map((c, i) => `<button class="tab" type="button" data-filter="${c.id}" aria-pressed="${i === 0}">${esc(c.nome.replace("Extensão de cílios", "Cílios"))}</button>`).join(""));
     tabsWrap.addEventListener("click", (e) => {
       const btn = e.target.closest(".tab");
       if (!btn) return;
       $$(".tab", tabsWrap).forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       renderServicos(btn.dataset.filter);
     });
-    renderServicos();
+    if (ativas.length) renderServicos(ativas[0].id);
   }
-
-  /* Números do hero sempre coerentes com os dados */
-  $$("[data-count]").forEach((el) => {
-    const k = el.dataset.count;
-    if (S[k]) el.textContent = S[k].length;
-  });
 
   /* ---------- Portfólio + lightbox ---------- */
   const gallery = $("#gallery");
@@ -172,19 +167,36 @@
       </article>`).join("");
   }
 
-  /* ---------- Depoimentos ---------- */
+  /* ---------- Depoimentos: a seção só aparece quando houver depoimentos reais ---------- */
   const tWrap = $("#testimonials");
-  if (tWrap) {
-    const lista = (S.depoimentos || []).filter((d) => d && d.texto);
-    tWrap.innerHTML = lista.length
-      ? `<div class="t-grid">${lista.map((d) => `<figure class="t-card reveal"><blockquote>${esc(d.texto)}</blockquote><figcaption><strong>${esc(d.nome || "Cliente")}</strong>${d.servico ? " · " + esc(d.servico) : ""}</figcaption></figure>`).join("")}</div>`
-      : `<div class="t-empty reveal"><span class="t-quote" aria-hidden="true">“</span><p>Em breve, este espaço reunirá depoimentos reais de clientes de Thaynna Lima. Enquanto isso, acompanhe os resultados no Instagram.</p><a class="btn btn-line" href="https://www.instagram.com/${S.instagram}/" target="_blank" rel="noopener">${icon("i-instagram")} Ver @${esc(S.instagram)}</a></div>`;
+  const depoimentos = (S.depoimentos || []).filter((d) => d && d.texto);
+  if (tWrap && depoimentos.length) {
+    tWrap.innerHTML = `<div class="t-grid">${depoimentos.map((d) => `<figure class="t-card reveal"><blockquote>${esc(d.texto)}</blockquote><figcaption><strong>${esc(d.nome || "Cliente")}</strong>${d.servico ? " · " + esc(d.servico) : ""}</figcaption></figure>`).join("")}</div>`;
+    $("#depoimentos").hidden = false;
+    $$("[data-depo-link]").forEach((el) => { el.hidden = false; });
   }
 
-  /* ---------- Instagram (miniaturas) ---------- */
-  const insta = $("#insta-photos");
-  if (insta) {
-    insta.innerHTML = S.galeria.slice(0, 6).map((g) => `<figure><img src="${FOTOS + esc(g.foto)}" alt="" width="300" height="300" loading="lazy" decoding="async"></figure>`).join("");
+  /* ---------- Tema claro / escuro ---------- */
+  const root = document.documentElement;
+  const themeBtn = $(".theme-toggle");
+  const metaTheme = $('meta[name="theme-color"]');
+  function aplicaTema(tema, salvar) {
+    root.dataset.theme = tema;
+    const escuro = tema === "escuro";
+    themeBtn.setAttribute("aria-pressed", String(escuro));
+    themeBtn.setAttribute("aria-label", escuro ? "Ativar tema claro" : "Ativar tema escuro");
+    metaTheme.setAttribute("content", escuro ? "#17120F" : "#FBF8F4");
+    if (salvar) { try { localStorage.setItem("tema", tema); } catch (e) { /* modo privado */ } }
+  }
+  if (themeBtn) {
+    aplicaTema(root.dataset.theme === "escuro" ? "escuro" : "claro", false);
+    themeBtn.addEventListener("click", () => aplicaTema(root.dataset.theme === "escuro" ? "claro" : "escuro", true));
+    /* acompanha o sistema enquanto a pessoa não escolher manualmente */
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+      let salvo = null;
+      try { salvo = localStorage.getItem("tema"); } catch (err) { /* ignore */ }
+      if (!salvo) aplicaTema(e.matches ? "escuro" : "claro", false);
+    });
   }
 
   /* ---------- Cabeçalho + menu ---------- */
