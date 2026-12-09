@@ -167,6 +167,22 @@
       </article>`).join("");
   }
 
+  /* ---------- Links de WhatsApp com mensagem pronta (data-wa-msg) ---------- */
+  $$("[data-wa-msg]").forEach((a) => { a.href = wa(a.dataset.waMsg); });
+
+  /* ---------- Dúvidas frequentes ---------- */
+  const faqList = $("#faq-list");
+  const duvidas = (S.duvidas || []).filter((d) => d && d.pergunta && d.resposta);
+  if (faqList && duvidas.length) {
+    faqList.innerHTML = duvidas.map((d) => `<details class="faq-item">
+        <summary><span>${esc(d.pergunta)}</span>${icon("i-plus", "faq-icon")}</summary>
+        <p>${esc(d.resposta)}</p>
+      </details>`).join("");
+    observeReveal([faqList]);
+  } else if (faqList) {
+    $("#duvidas").hidden = true;
+  }
+
   /* ---------- Depoimentos: a seção só aparece quando houver depoimentos reais ---------- */
   const tWrap = $("#testimonials");
   const depoimentos = (S.depoimentos || []).filter((d) => d && d.texto);
@@ -260,7 +276,15 @@
         "name": c.nome,
         "description": `${c.descricao} Duração: ${c.duracao}.`,
         "provider": { "@type": "Organization", "name": "Thaynna Lima Lash Design", "sameAs": S.url }
-      }))
+      })),
+      ...(duvidas.length ? [{
+        "@type": "FAQPage",
+        "mainEntity": duvidas.map((d) => ({
+          "@type": "Question",
+          "name": d.pergunta,
+          "acceptedAnswer": { "@type": "Answer", "text": d.resposta }
+        }))
+      }] : [])
     ]
   };
   const tag = document.createElement("script");

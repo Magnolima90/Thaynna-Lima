@@ -91,6 +91,23 @@ window.SITE = {
     { categoria: "cilios", foto: "cilios-volume-express-5d-420.webp", legenda: "Extensão de cílios — Volume Express 5D" }
   ],
 
+  /* DÚVIDAS FREQUENTES — aparecem na seção "Dúvidas" (abre/fecha ao tocar).
+     Revise os textos para que reflitam exatamente a forma de trabalho da Thaynna. */
+  duvidas: [
+    { pergunta: "Como me preparar para a aplicação?",
+      resposta: "Venha sem maquiagem nos olhos, com os cílios limpos e sem lentes de contato. O procedimento é feito de olhos fechados e deitada, então é um momento para relaxar." },
+    { pergunta: "Quais os cuidados depois da extensão de cílios?",
+      resposta: "Evite molhar os cílios nas primeiras 24 horas. Depois, higienize todos os dias com produto próprio, penteie com a escovinha e não use rímel nem demaquilante oleoso. Não puxe nem esfregue os fios e, se possível, durma de barriga para cima." },
+    { pergunta: "De quanto em quanto tempo devo fazer manutenção?",
+      resposta: "Em geral, a cada 15 a 21 dias, acompanhando o ciclo natural de troca dos seus fios. O melhor intervalo para você é combinado no atendimento." },
+    { pergunta: "A extensão estraga os cílios naturais?",
+      resposta: "Quando a aplicação respeita a espessura dos seus fios e a remoção é feita por profissional, os cílios naturais são preservados. O que prejudica é puxar ou arrancar as extensões em casa." },
+    { pergunta: "Tenho alergia ou sensibilidade nos olhos. Posso fazer?",
+      resposta: "Avise antes de agendar para avaliarmos juntas. Se após o procedimento surgir coceira, inchaço, vermelhidão ou lacrimejamento persistente, entre em contato e procure orientação médica." },
+    { pergunta: "Como faço para agendar?",
+      resposta: "É só tocar em \"Agendar\" no procedimento desejado: o WhatsApp abre com a mensagem pronta e a Thaynna responde com os horários disponíveis." }
+  ],
+
   /* DEPOIMENTOS — preencher SOMENTE com avaliações reais enviadas pela profissional.
      Exemplo de formato (remova as barras // para ativar):
      // { nome: "Nome da cliente", servico: "Volume Brasileiro", texto: "Texto do depoimento." },
