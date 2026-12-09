@@ -1,8 +1,10 @@
 ## Nosso trabalho
 
-Site oficial Thaynna Lima | Lash Design.## Nosso trabalho
+![Thaynna Lima - Design de Cílios](fotos/capa-thaynna.jpg)
 
-# Thaynna Lima | Design de Cílios — site # Thaynna Lima | Lash Design — site
+**Thaynna Lima | Lash Design**
+
+Beleza, cuidado e realce do olhar.
 
 Site estático (HTML, CSS e JavaScript puro, sem build e sem dependências), publicado no Netlify a partir desta pasta.
 
