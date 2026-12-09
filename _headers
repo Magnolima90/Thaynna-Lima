@@ -1,0 +1,14 @@
+# Cabeçalhos HTTP do Netlify (funciona também em publicação por arrastar/CLI)
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Imagens otimizadas: cache de 30 dias no navegador
+/fotos/web/*
+  Cache-Control: public, max-age=2592000
+
+/favicon.ico
+  Cache-Control: public, max-age=2592000

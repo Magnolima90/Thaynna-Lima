@@ -27,4 +27,18 @@ Quase toda manutenção acontece em **`js/dados.js`**:
 
 O botão de lua/sol no cabeçalho alterna o tema. Na primeira visita o site segue o tema do celular ou computador; depois, lembra a escolha da pessoa. As cores de cada tema ficam no início de `css/estilo.css` (`:root` para o claro e `html[data-theme="escuro"]` para o escuro).
 
-Para publicar, envie a pasta ao Netlify como antes. Não há etapa de build.
+## Publicar
+
+Endereço do site: **https://thaylashdesign.netlify.app/**. Se o endereço mudar, troque-o em `index.html`, `sitemap.xml`, `robots.txt` e `js/dados.js`.
+
+Não há etapa de build. No PowerShell, dentro desta pasta:
+
+```
+npx.cmd netlify-cli deploy --prod --dir .
+```
+
+(Use `npx.cmd`, e não `npx`: o PowerShell bloqueia o `npx.ps1`.)
+
+O selo "Powered by Netlify" é colocado pelo próprio Netlify. Para retirá-lo: Project configuration → General → Powered by Netlify badge.
+
+`_headers` define cache das imagens e cabeçalhos de segurança; `404.html` é a página de endereço inexistente.
