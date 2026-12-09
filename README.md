@@ -1,8 +1,8 @@
 ## Nosso trabalho
 
-## Nosso trabalho
+![Thaynna Lima - Design de Cílios](fotos/web/NOME-EXATO-DA-IMAGEM.webp)
 
-![Thaynna Lima - Design de Cílios](fotos/web/NOME-DA-FOTO.webp)
+Site oficial Thaynna Lima | Lash Design.## Nosso trabalho
 
 # Thaynna Lima | Design de Cílios — site # Thaynna Lima | Lash Design — site
 
