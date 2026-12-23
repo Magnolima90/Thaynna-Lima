@@ -16,7 +16,7 @@ window.SITE = {
   whatsapp: "5585989179901",
   whatsappExibicao: "(85) 98917-9901",
   instagram: "thaylashdesign__",
-  url: "https://thaylashdesign.netlify.app/",
+  url: "https://thaynna-lima.vercel.app/",
 
   /* Categorias exibidas nas abas de serviços (na ordem abaixo) */
   categorias: [
