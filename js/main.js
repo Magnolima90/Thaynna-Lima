@@ -167,6 +167,52 @@
       </article>`).join("");
   }
 
+  /* ---------- Pedido de agendamento (monta a mensagem do WhatsApp) ---------- */
+  const bookingForm = $("#booking-form");
+  if (bookingForm) {
+    const selServico = $("#booking-servico", bookingForm);
+    S.categorias.forEach((c) => {
+      const itens = S.servicos.filter((s) => s.categoria === c.id);
+      if (!itens.length) return;
+      const grupo = document.createElement("optgroup");
+      grupo.label = c.nome;
+      itens.forEach((s) => {
+        const op = document.createElement("option");
+        op.value = `${s.nome} (R$ ${preco(s.preco)})`;
+        op.textContent = `${s.nome} — R$ ${preco(s.preco)}`;
+        grupo.appendChild(op);
+      });
+      selServico.appendChild(grupo);
+    });
+    if (S.cursos.length) {
+      const grupo = document.createElement("optgroup");
+      grupo.label = "Cursos VIP";
+      S.cursos.forEach((c) => {
+        const op = document.createElement("option");
+        op.value = c.nome;
+        op.textContent = c.nome;
+        grupo.appendChild(op);
+      });
+      selServico.appendChild(grupo);
+    }
+    const ajuda = document.createElement("option");
+    ajuda.value = "ajuda para escolher a técnica ideal para mim";
+    ajuda.textContent = "Não sei — quero ajuda para escolher";
+    selServico.appendChild(ajuda);
+    bookingForm.hidden = false;
+    bookingForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = $("#booking-nome", bookingForm).value.trim();
+      const periodo = $("#booking-periodo", bookingForm).value;
+      let msg = nome
+        ? `Olá, Thaynna! Sou ${nome}, vim pelo site e gostaria de agendar: ${selServico.value}.`
+        : `Olá, Thaynna! Vim pelo site e gostaria de agendar: ${selServico.value}.`;
+      if (periodo) msg += ` Tenho preferência pelo período da ${periodo}.`;
+      msg += " Quais horários estão disponíveis?";
+      window.open(wa(msg), "_blank", "noopener");
+    });
+  }
+
   /* ---------- Links de WhatsApp com mensagem pronta (data-wa-msg) ---------- */
   $$("[data-wa-msg]").forEach((a) => { a.href = wa(a.dataset.waMsg); });
 

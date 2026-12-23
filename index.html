@@ -32,6 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/estilo.css">
+  <link rel="preload" as="image" type="image/webp" href="fotos/web/thaynna-lima-capa-827.webp" imagesrcset="fotos/web/thaynna-lima-capa-480.webp 480w, fotos/web/thaynna-lima-capa-827.webp 827w" imagesizes="(max-width: 860px) 88vw, 460px" fetchpriority="high">
 
   <script type="application/ld+json">
   {
@@ -227,6 +228,32 @@
         <p class="eyebrow center">Seu próximo horário</p>
         <h2 id="contato-title">Vamos realçar o seu <em>olhar?</em></h2>
         <p>Consulte disponibilidade e agende diretamente com Thaynna pelo WhatsApp.</p>
+        <form class="booking-form" id="booking-form" hidden>
+          <div class="booking-field">
+            <label for="booking-nome">Seu nome <span>(opcional)</span></label>
+            <input id="booking-nome" name="nome" type="text" autocomplete="name" maxlength="60" placeholder="Como posso te chamar?">
+          </div>
+          <div class="booking-field">
+            <label for="booking-servico">Procedimento</label>
+            <select id="booking-servico" name="servico" required>
+              <option value="">Escolha um procedimento</option>
+              <!-- opções geradas a partir de js/dados.js -->
+            </select>
+          </div>
+          <div class="booking-field">
+            <label for="booking-periodo">Preferência de período <span>(opcional)</span></label>
+            <select id="booking-periodo" name="periodo">
+              <option value="">Sem preferência</option>
+              <option value="manhã">Manhã</option>
+              <option value="tarde">Tarde</option>
+              <option value="noite">Noite</option>
+            </select>
+          </div>
+          <button class="btn btn-dark booking-submit" type="submit">
+            <svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Enviar pedido pelo WhatsApp
+          </button>
+          <p class="booking-note">O WhatsApp abre com a mensagem pronta. É só conferir e enviar — sem compromisso.</p>
+        </form>
         <div class="cta-actions">
           <a class="btn btn-dark" data-wa href="https://wa.me/5585989179901?text=Ol%C3%A1%2C%20Thaynna!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">
             <svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Agendar pelo WhatsApp
