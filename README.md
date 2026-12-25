@@ -35,7 +35,7 @@ O botão de lua/sol no cabeçalho alterna o tema. Na primeira visita o site segu
 
 ## Publicar
 
-Endereço do site: **https://thaynna-lima.vercel.app/**. Se o endereço mudar, troque-o em `index.html`, `sitemap.xml`, `robots.txt` e `js/dados.js`.
+Endereço do site: [**thaynna-lima.vercel.app**](https://thaynna-lima.vercel.app). Se o endereço mudar, troque-o em `index.html`, `sitemap.xml`, `robots.txt` e `js/dados.js`.
 
 Não há etapa de build: a publicação é feita pela Vercel a partir do repositório no GitHub (push na branch principal publica; push em outra branch gera preview).
 
